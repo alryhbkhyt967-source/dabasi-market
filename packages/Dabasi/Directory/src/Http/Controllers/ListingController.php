@@ -1,26 +1,56 @@
 <?php
 
-namespace Dabasi\Directory\Http\Controllers;
+namespace Dabasi\\Directory\\Http\\Controllers;
 
-use Dabasi\Directory\Models\BusinessListing;
-use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
-use Illuminate\Routing\Controller;
-use Illuminate\Support\Str;
+use Dabasi\\Directory\\Models\\BusinessListing;
+use Dabasi\\Directory\\Models\\ListingCategory;
+use Illuminate\\Http\\JsonResponse;
+use Illuminate\\Http\\Request;
+use Illuminate\\Routing\\Controller;
+use Illuminate\\Support\\Str;
+use Illuminate\\Validation\\Rule;
 
 class ListingController extends Controller
 {
+    public function categories(): JsonResponse
+    {
+        $categories = ListingCategory::query()
+            ->where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderBy('name')
+            ->get(['id', 'name', 'name_en', 'slug']);
+
+        return response()->json(['data' => $categories]);
+    }
+
     public function index(Request $request): JsonResponse
     {
+        $filters = $request->validate([
+            'country_code' => ['sometimes', 'string', 'size:2', 'regex:/^[a-zA-Z]{2}$/'],
+            'city' => ['sometimes', 'string', 'max:120'],
+            'category_id' => ['sometimes', 'integer', Rule::exists('dabasi_listing_categories', 'id')->where('is_active', true)],
+            'q' => ['sometimes', 'string', 'max:120'],
+            'per_page' => ['sometimes', 'integer', 'min:1', 'max:50'],
+        ]);
+
         $listings = BusinessListing::query()
-            ->with('category:id,name,slug')
+            ->with('category:id,name,name_en,slug')
             ->where('status', 'approved')
-            ->when($request->filled('country_code'), fn ($query) => $query->where('country_code', strtoupper($request->string('country_code'))))
-            ->when($request->filled('city'), fn ($query) => $query->where('city', $request->string('city')))
-            ->when($request->filled('category_id'), fn ($query) => $query->where('category_id', $request->integer('category_id')))
-            ->when($request->filled('q'), fn ($query) => $query->where('name', 'like', '%'.$request->string('q').'%'))
+            ->when(isset($filters['country_code']), fn ($query) => $query->where('country_code', strtoupper($filters['country_code'])))
+            ->when(isset($filters['city']), fn ($query) => $query->where('city', $filters['city']))
+            ->when(isset($filters['category_id']), fn ($query) => $query->where('category_id', $filters['category_id']))
+            ->when(isset($filters['q']), function ($query) use ($filters) {
+                $term = trim($filters['q']);
+
+                if ($term !== '') {
+                    $query->where(function ($nested) use ($term) {
+                        $nested->where('name', 'like', '%'.$term.'%')
+                            ->orWhere('description', 'like', '%'.$term.'%');
+                    });
+                }
+            })
             ->latest()
-            ->paginate(min($request->integer('per_page', 15), 50));
+            ->paginate($filters['per_page'] ?? 15);
 
         return response()->json($listings);
     }
@@ -28,7 +58,7 @@ class ListingController extends Controller
     public function show(string $publicId): JsonResponse
     {
         $listing = BusinessListing::query()
-            ->with('category:id,name,slug')
+            ->with('category:id,name,name_en,slug')
             ->where('public_id', $publicId)
             ->where('status', 'approved')
             ->firstOrFail();
@@ -39,10 +69,10 @@ class ListingController extends Controller
     public function store(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'category_id' => ['required', 'integer', 'exists:dabasi_listing_categories,id'],
+            'category_id' => ['required', 'integer', Rule::exists('dabasi_listing_categories', 'id')->where('is_active', true)],
             'name' => ['required', 'string', 'max:180'],
             'description' => ['nullable', 'string', 'max:5000'],
-            'country_code' => ['required', 'string', 'size:2'],
+            'country_code' => ['required', 'string', 'size:2', 'regex:/^[a-zA-Z]{2}$/'],
             'city' => ['required', 'string', 'max:120'],
             'region' => ['nullable', 'string', 'max:120'],
             'address' => ['nullable', 'string', 'max:500'],
