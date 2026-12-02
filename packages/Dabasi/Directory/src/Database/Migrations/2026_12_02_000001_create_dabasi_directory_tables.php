@@ -19,6 +19,19 @@ return new class extends Migration
             $table->timestamps();
         });
 
+        $now = now();
+
+        DB::table('dabasi_listing_categories')->insert([
+            ['name' => 'تجارة وتسوق', 'name_en' => 'Shopping', 'slug' => 'shopping', 'is_active' => true, 'sort_order' => 1, 'created_at' => $now, 'updated_at' => $now],
+            ['name' => 'مطاعم ومقاهي', 'name_en' => 'Restaurants and Cafes', 'slug' => 'restaurants-cafes', 'is_active' => true, 'sort_order' => 2, 'created_at' => $now, 'updated_at' => $now],
+            ['name' => 'صحة وصيدليات', 'name_en' => 'Health and Pharmacies', 'slug' => 'health-pharmacies', 'is_active' => true, 'sort_order' => 3, 'created_at' => $now, 'updated_at' => $now],
+            ['name' => 'سيارات وورش', 'name_en' => 'Automotive and Workshops', 'slug' => 'automotive-workshops', 'is_active' => true, 'sort_order' => 4, 'created_at' => $now, 'updated_at' => $now],
+            ['name' => 'خدمات منزلية', 'name_en' => 'Home Services', 'slug' => 'home-services', 'is_active' => true, 'sort_order' => 5, 'created_at' => $now, 'updated_at' => $now],
+            ['name' => 'تعليم وتدريب', 'name_en' => 'Education and Training', 'slug' => 'education-training', 'is_active' => true, 'sort_order' => 6, 'created_at' => $now, 'updated_at' => $now],
+            ['name' => 'جمال وعناية', 'name_en' => 'Beauty and Care', 'slug' => 'beauty-care', 'is_active' => true, 'sort_order' => 7, 'created_at' => $now, 'updated_at' => $now],
+            ['name' => 'خدمات مهنية', 'name_en' => 'Professional Services', 'slug' => 'professional-services', 'is_active' => true, 'sort_order' => 8, 'created_at' => $now, 'updated_at' => $now],
+        ]);
+
         Schema::create('dabasi_business_listings', function (Blueprint $table) {
             $table->id();
             $table->uuid('public_id')->unique();
