@@ -1,0 +1,56 @@
+name: Dabasi CI
+
+on:
+  push:
+    branches:
+      - dabasi-product-foundation
+  pull_request:
+    branches:
+      - dabasi-product-foundation
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: calendar, curl, dom, fileinfo, gd, intl, mbstring, mysqli, openssl, pdo, pdo_mysql, tokenizer, xml, zip
+          coverage: none
+
+      - name: Validate Composer configuration
+        run: composer validate --no-check-publish
+
+      - name: Install PHP dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Check PHP syntax
+        run: |
+          php -l bootstrap/providers.php
+          php -l packages/Dabasi/Directory/src/Providers/DirectoryServiceProvider.php
+          php -l packages/Dabasi/Directory/src/Http/Controllers/ListingController.php
+          php -l packages/Dabasi/Directory/src/Models/BusinessListing.php
+          php -l packages/Dabasi/Directory/src/Models/ListingCategory.php
+          php -l packages/Dabasi/Directory/src/Database/Migrations/2026_12_02_000001_create_dabasi_directory_tables.php
+          php -l packages/Dabasi/Directory/src/Routes/api.php
+
+      - name: Verify Laravel boots and directory routes register
+        run: php artisan route:list --path=api/dabasi
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install frontend dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Build frontend assets
+        run: npm run build
