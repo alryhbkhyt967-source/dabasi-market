@@ -41,9 +41,10 @@
 <nav class="bottom" id="bottom" style="display:none"><button class="nav active" data-page="home" onclick="show('home')"><span>⌂</span>الرئيسية</button><button class="nav" data-page="market" onclick="show('market')"><span>▣</span>السوق</button><button class="nav" data-page="directory" onclick="show('directory')"><span>⌖</span>الدليل</button><button class="nav" data-page="favorites" onclick="show('favorites')"><span>♡</span>المفضلة</button><button class="nav" data-page="account" onclick="show('account')"><span>☻</span>حسابي</button></nav>
 </div>
 <script>
-function enterApp(){const c=document.getElementById('country').value;if(!c){alert('اختر الدولة أولاً');return}document.getElementById('countryLabel').textContent=c;document.getElementById('bottom').style.display='flex';show('home')}
+function syncDirectoryCountry(country){const codes={'السودان':'SD','السعودية':'SA','مصر':'EG','الإمارات':'AE','قطر':'QA','تركيا':'TR','المملكة المتحدة':'GB','الولايات المتحدة':'US'};const filter=document.getElementById('listingCountry');if(filter){filter.value=codes[country]||'';loadListings()}}
+function enterApp(){const c=document.getElementById('country').value;if(!c){alert('اختر الدولة أولاً');return}document.getElementById('countryLabel').textContent=c;syncDirectoryCountry(c);document.getElementById('bottom').style.display='flex';show('home')}
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('active',n.dataset.page===id));if(id==='countries')document.getElementById('bottom').style.display='none';else if(id!=='auth')document.getElementById('bottom').style.display='flex';window.scrollTo(0,0)}
-function chooseCountry(c){document.getElementById('countryLabel').textContent=c;document.getElementById('country').value=c;show('home')}
+function chooseCountry(c){document.getElementById('countryLabel').textContent=c;document.getElementById('country').value=c;syncDirectoryCountry(c);show('home')}
 
 
 // Load only approved directory entries from the application API.
@@ -122,6 +123,7 @@ async function loadListings(){
 document.addEventListener('DOMContentLoaded',()=>{
  loadDirectoryCategories().then(loadListings);
  ['listingCountry','listingCategory'].forEach(id=>document.getElementById(id)?.addEventListener('change',loadListings));
+ document.getElementById('listingCity')?.addEventListener('keydown',event=>{if(event.key==='Enter')loadListings()});
 });
 
 </script>
