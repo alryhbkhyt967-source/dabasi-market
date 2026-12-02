@@ -6,7 +6,7 @@ on:
       - dabasi-product-foundation
   pull_request:
     branches:
-      - dabasi-product-foundation
+      - '2.5'
   workflow_dispatch:
 
 permissions:
