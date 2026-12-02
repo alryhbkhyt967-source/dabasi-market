@@ -1,14 +1,14 @@
 <?php
 
-namespace Dabasi\\Directory\\Http\\Controllers;
+namespace Dabasi\Directory\Http\Controllers;
 
-use Dabasi\\Directory\\Models\\BusinessListing;
-use Dabasi\\Directory\\Models\\ListingCategory;
-use Illuminate\\Http\\JsonResponse;
-use Illuminate\\Http\\Request;
-use Illuminate\\Routing\\Controller;
-use Illuminate\\Support\\Str;
-use Illuminate\\Validation\\Rule;
+use Dabasi\Directory\Models\BusinessListing;
+use Dabasi\Directory\Models\ListingCategory;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Routing\Controller;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class ListingController extends Controller
 {
