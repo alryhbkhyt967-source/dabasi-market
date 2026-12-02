@@ -49,7 +49,7 @@ return [
     /**
      * Application service providers.
      */
-    AppServiceProvider::class,
+    AppServiceProvider::class,\n    DirectoryServiceProvider::class,
 
     /**
      * Webkul's service providers.
