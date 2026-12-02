@@ -27,3 +27,12 @@ it('requires a customer session and applies a stricter limit to submissions', fu
         ->and($route->gatherMiddleware())->toContain('auth:customer')
         ->and($route->gatherMiddleware())->toContain('throttle:10,1');
 });
+
+it('protects listing moderation with the admin guard', function () {
+    $route = Route::getRoutes()->getByName('dabasi.listings.moderate');
+
+    expect($route)->not->toBeNull()
+        ->and($route->methods())->toContain('PATCH')
+        ->and($route->gatherMiddleware())->toContain('auth:admin')
+        ->and($route->gatherMiddleware())->toContain('throttle:30,1');
+});
