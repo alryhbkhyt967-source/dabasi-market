@@ -50,7 +50,8 @@ return [
     /**
      * Application service providers.
      */
-    AppServiceProvider::class,\n    DirectoryServiceProvider::class,
+    AppServiceProvider::class,
+    DirectoryServiceProvider::class,
 
     /**
      * Webkul's service providers.
