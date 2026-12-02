@@ -36,8 +36,9 @@ class ListingController extends Controller
         $listings = BusinessListing::query()
             ->with('category:id,name,name_en,slug')
             ->where('status', 'approved')
+            ->whereHas('category', fn ($category) => $category->where('is_active', true))
             ->when(isset($filters['country_code']), fn ($query) => $query->where('country_code', strtoupper($filters['country_code'])))
-            ->when(isset($filters['city']), fn ($query) => $query->where('city', $filters['city']))
+            ->when(isset($filters['city']), fn ($query) => $query->where('city', trim($filters['city'])))
             ->when(isset($filters['category_id']), fn ($query) => $query->where('category_id', $filters['category_id']))
             ->when(isset($filters['q']), function ($query) use ($filters) {
                 $term = trim($filters['q']);
@@ -61,6 +62,7 @@ class ListingController extends Controller
             ->with('category:id,name,name_en,slug')
             ->where('public_id', $publicId)
             ->where('status', 'approved')
+            ->whereHas('category', fn ($category) => $category->where('is_active', true))
             ->firstOrFail();
 
         return response()->json(['data' => $listing]);
@@ -68,6 +70,10 @@ class ListingController extends Controller
 
     public function store(Request $request): JsonResponse
     {
+        $customer = $request->user('customer');
+
+        abort_unless($customer, 401);
+
         $validated = $request->validate([
             'category_id' => ['required', 'integer', Rule::exists('dabasi_listing_categories', 'id')->where('is_active', true)],
             'name' => ['required', 'string', 'max:180'],
@@ -85,8 +91,9 @@ class ListingController extends Controller
         $listing = BusinessListing::create([
             ...$validated,
             'public_id' => (string) Str::uuid(),
-            'owner_customer_id' => $request->user('customer')->id,
+            'owner_customer_id' => $customer->id,
             'country_code' => strtoupper($validated['country_code']),
+            'city' => trim($validated['city']),
             'status' => 'pending',
         ]);
 
