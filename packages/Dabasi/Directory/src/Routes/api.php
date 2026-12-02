@@ -13,4 +13,8 @@ Route::prefix('dabasi')->name('dabasi.')->group(function () {
     Route::middleware(['auth:customer', 'throttle:10,1'])
         ->post('/listings', [ListingController::class, 'store'])
         ->name('listings.store');
+
+    Route::middleware(['auth:admin', 'throttle:30,1'])
+        ->patch('/admin/listings/{publicId}/moderation', [ListingController::class, 'moderate'])
+        ->name('listings.moderate');
 });
