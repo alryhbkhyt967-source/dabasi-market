@@ -47,6 +47,14 @@ function enterApp(){const c=document.getElementById('country').value;if(!c){aler
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('active',n.dataset.page===id));if(id==='countries')document.getElementById('bottom').style.display='none';else if(id!=='auth')document.getElementById('bottom').style.display='flex';window.scrollTo(0,0)}
 function chooseCountry(c){document.getElementById('countryLabel').textContent=c;document.getElementById('country').value=c;syncDirectoryCountry(c);show('home')}
 
+// Make the country picker searchable without hiding the selected option.
+function filterCountries(){
+ const query=(document.getElementById('countrySearch')?.value||'').trim().toLocaleLowerCase('ar');
+ document.querySelectorAll('#countryList .chip').forEach(button=>{
+  button.hidden=!button.textContent.toLocaleLowerCase('ar').includes(query);
+ });
+}
+
 
 // Fetch a single approved directory entry; never build details from untrusted card text.
 async function loadListingDetail(publicId){
@@ -188,6 +196,7 @@ async function loadListings(){
  }
 }
 document.addEventListener('DOMContentLoaded',()=>{
+ document.getElementById('countrySearch')?.addEventListener('input',filterCountries);
  loadDirectoryCategories().then(loadListings);
  ['listingCountry','listingCategory'].forEach(id=>document.getElementById(id)?.addEventListener('change',loadListings));
  document.getElementById('listingCity')?.addEventListener('keydown',event=>{if(event.key==='Enter')loadListings()});
