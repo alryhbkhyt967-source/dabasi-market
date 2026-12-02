@@ -11,7 +11,7 @@ class DirectoryServiceProvider extends ServiceProvider
     {
         $this->loadMigrationsFrom(__DIR__.'/../Database/Migrations');
 
-        Route::middleware('api')
+        Route::middleware('web')
             ->prefix('api')
             ->group(__DIR__.'/../Routes/api.php');
     }
