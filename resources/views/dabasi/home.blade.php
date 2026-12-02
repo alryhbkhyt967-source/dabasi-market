@@ -36,6 +36,7 @@
 <section id="market" class="screen"><header class="top"><div class="brand">دباسي<small>السوق الإلكتروني</small></div><button class="country" onclick="show('countries')">🌍 الدولة ⌄</button></header><div class="page-title"><h1>السوق الإلكتروني</h1><p>اكتشف المنتجات والمتاجر</p></div><div class="search"><input placeholder="ابحث عن منتج أو متجر"><button class="action">بحث</button></div><div class="section"><div class="chips"><button class="chip">الكل</button><button class="chip">إلكترونيات</button><button class="chip">أزياء</button><button class="chip">المنزل</button><button class="chip">جمال</button></div><div class="empty">كتالوج المنتجات غير مربوط بهذه الواجهة بعد. المنتجات التجريبية أُزيلت حتى لا تظهر للمستخدم على أنها عروض حقيقية.</div></div></section>
 <section id="directory" class="screen"><header class="top"><div class="brand">دباسي<small>دليل الأنشطة</small></div><button class="country" onclick="show('countries')">🌍 الدولة ⌄</button></header><div class="page-title"><h1>دليل المحلات والخدمات</h1><p>أنشطة تجارية معتمدة من قاعدة بيانات دباسي</p></div><div class="search"><input id="listingSearch" placeholder="اسم المحل أو نوع الخدمة" onkeydown="if(event.key==='Enter')loadListings()"><button class="action" onclick="loadListings()">بحث</button></div><div class="filters"><select id="listingCountry"><option value="">كل الدول</option><option value="SD">السودان</option><option value="SA">السعودية</option><option value="EG">مصر</option><option value="AE">الإمارات</option><option value="QA">قطر</option><option value="TR">تركيا</option><option value="GB">المملكة المتحدة</option><option value="US">الولايات المتحدة</option></select><input id="listingCity" class="field" style="margin:0;padding:9px 5px;min-width:0;flex:1" placeholder="المدينة"><select id="listingCategory"><option value="">كل التصنيفات</option></select></div><div id="listingResults" class="section"><div class="empty">جارٍ تحميل الأنشطة المعتمدة…</div></div></section>
 <section id="countries" class="screen"><header class="top"><div class="brand">دباسي<small>اختيار الدولة</small></div></header><div class="page-title"><h1>اختر الدولة</h1><p>لتخصيص نتائج البحث والسوق المحلي</p></div><div class="section"><input class="field" id="countrySearch" placeholder="ابحث عن دولة"><div id="countryList" class="chips" style="flex-wrap:wrap"><button class="chip" onclick="chooseCountry('السودان')">🇸🇩 السودان</button><button class="chip" onclick="chooseCountry('السعودية')">🇸🇦 السعودية</button><button class="chip" onclick="chooseCountry('مصر')">🇪🇬 مصر</button><button class="chip" onclick="chooseCountry('الإمارات')">🇦🇪 الإمارات</button><button class="chip" onclick="chooseCountry('قطر')">🇶🇦 قطر</button><button class="chip" onclick="chooseCountry('تركيا')">🇹🇷 تركيا</button><button class="chip" onclick="chooseCountry('المملكة المتحدة')">🇬🇧 المملكة المتحدة</button><button class="chip" onclick="chooseCountry('الولايات المتحدة')">🇺🇸 الولايات المتحدة</button></div></div></section>
+<section id="listingDetail" class="screen"><header class="top"><button class="country" onclick="show('directory')">← رجوع للدليل</button><div class="brand">دباسي<small>تفاصيل النشاط</small></div></header><div id="listingDetailContent" class="section"><div class="empty">جارٍ تحميل بيانات النشاط…</div></div></section>
 <section id="favorites" class="screen"><div class="page-title"><h1>المفضلة</h1><p>العناصر والأنشطة التي تحفظها</p></div><div class="empty">لم تحفظ أي عناصر بعد.</div></section>
 <section id="account" class="screen"><div class="page-title"><h1>حسابي</h1><p>إدارة بياناتك وإعداداتك</p></div><div class="section"><div class="listing"><div class="thumb">👤</div><div class="info"><b>حساب مستخدم</b><p>تسجيل الدخول وربط الحساب بالخادم قيد التنفيذ</p></div></div></div></section>
 <nav class="bottom" id="bottom" style="display:none"><button class="nav active" data-page="home" onclick="show('home')"><span>⌂</span>الرئيسية</button><button class="nav" data-page="market" onclick="show('market')"><span>▣</span>السوق</button><button class="nav" data-page="directory" onclick="show('directory')"><span>⌖</span>الدليل</button><button class="nav" data-page="favorites" onclick="show('favorites')"><span>♡</span>المفضلة</button><button class="nav" data-page="account" onclick="show('account')"><span>☻</span>حسابي</button></nav>
@@ -46,6 +47,67 @@ function enterApp(){const c=document.getElementById('country').value;if(!c){aler
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('active',n.dataset.page===id));if(id==='countries')document.getElementById('bottom').style.display='none';else if(id!=='auth')document.getElementById('bottom').style.display='flex';window.scrollTo(0,0)}
 function chooseCountry(c){document.getElementById('countryLabel').textContent=c;document.getElementById('country').value=c;syncDirectoryCountry(c);show('home')}
 
+
+// Fetch a single approved directory entry; never build details from untrusted card text.
+async function loadListingDetail(publicId){
+ const target=document.getElementById('listingDetailContent');
+ target.replaceChildren();
+ const loading=document.createElement('div');
+ loading.className='empty';
+ loading.textContent='جارٍ تحميل بيانات النشاط…';
+ target.appendChild(loading);
+ show('listingDetail');
+ try{
+  const response=await fetch('/api/dabasi/listings/'+encodeURIComponent(publicId),{headers:{'Accept':'application/json'}});
+  if(!response.ok)throw new Error(response.status===404?'هذا النشاط غير متاح أو لم يعد معتمدًا.':'تعذر تحميل بيانات النشاط.');
+  const payload=await response.json();
+  const item=payload.data;
+  target.replaceChildren();
+  const card=document.createElement('article');
+  card.className='listing';
+  card.style.alignItems='flex-start';
+  const info=document.createElement('div');
+  info.className='info';
+  const title=document.createElement('h2');
+  title.textContent=item.name||'نشاط تجاري';
+  title.style.color='var(--gold2)';
+  const category=document.createElement('p');
+  category.textContent=[item.category?.name,item.city,item.country_code].filter(Boolean).join(' • ');
+  const description=document.createElement('p');
+  description.textContent=item.description||'لا يوجد وصف مضاف لهذا النشاط.';
+  info.append(title,category,description);
+  card.append(info);
+  target.append(card);
+  const addAction=(label,value,href)=>{
+   if(!value)return;
+   const link=document.createElement('a');
+   link.className='action';
+   link.textContent=label;
+   link.href=href;
+   link.target='_blank';
+   link.rel='noopener noreferrer';
+   link.style.display='inline-block';
+   link.style.margin='8px 0 0 8px';
+   target.append(link);
+  };
+  addAction('اتصال',item.phone,'tel:'+item.phone);
+  addAction('واتساب',item.whatsapp,'https://wa.me/'+String(item.whatsapp).replace(/[^0-9]/g,''));
+  addAction('الموقع الإلكتروني',item.website,item.website);
+  const address=[item.address,item.region,item.city,item.country_code].filter(Boolean).join('، ');
+  if(address){
+   const location=document.createElement('p');
+   location.className='empty';
+   location.textContent=address;
+   target.append(location);
+  }
+ }catch(error){
+  target.replaceChildren();
+  const message=document.createElement('div');
+  message.className='empty';
+  message.textContent=error.message||'حدث خطأ أثناء تحميل بيانات النشاط.';
+  target.append(message);
+ }
+}
 
 // Load only approved directory entries from the application API.
 async function loadDirectoryCategories(){
@@ -110,6 +172,11 @@ async function loadListings(){
    description.textContent=item.description||'';
    info.append(name,details,description);
    card.append(thumb,info);
+   card.setAttribute('role','button');
+   card.setAttribute('tabindex','0');
+   card.style.cursor='pointer';
+   card.addEventListener('click',()=>loadListingDetail(item.public_id));
+   card.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();loadListingDetail(item.public_id)}});
    results.appendChild(card);
   });
  }catch(error){
