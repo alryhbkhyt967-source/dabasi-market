@@ -1,7 +1,7 @@
 <?php
 
-use Dabasi\\Directory\\Http\\Controllers\\ListingController;
-use Illuminate\\Support\\Facades\\Route;
+use Dabasi\Directory\Http\Controllers\ListingController;
+use Illuminate\Support\Facades\Route;
 
 Route::prefix('dabasi')->name('dabasi.')->group(function () {
     Route::get('/categories', [ListingController::class, 'categories'])->name('categories.index');
