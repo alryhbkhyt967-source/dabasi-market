@@ -1,12 +1,11 @@
 <?php
 
+use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration
-{
+return new class extends Migration {
     public function up(): void
     {
         Schema::create('dabasi_listing_categories', function (Blueprint $table) {
@@ -37,7 +36,8 @@ return new class extends Migration
             $table->id();
             $table->uuid('public_id')->unique();
             $table->foreignId('category_id')->constrained('dabasi_listing_categories')->restrictOnDelete();
-            $table->foreignId('owner_customer_id')->constrained('customers')->cascadeOnDelete();
+            $table->unsignedInteger('owner_customer_id');
+            $table->foreign('owner_customer_id')->references('id')->on('customers')->cascadeOnDelete();
             $table->string('name');
             $table->text('description')->nullable();
             $table->char('country_code', 2)->index();
