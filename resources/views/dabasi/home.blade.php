@@ -18,10 +18,8 @@
   <div class="brand">دباسي<small>DABASI • GLOBAL MARKETPLACE</small></div>
   <h1>سوقك ودليلك حول العالم</h1><p>كل ما تحتاجه، في تطبيق واحد</p>
   <select class="field" id="country"><option value="">اختر الدولة</option><option>السودان</option><option>السعودية</option><option>مصر</option><option>الإمارات</option><option>قطر</option><option>تركيا</option><option>المملكة المتحدة</option><option>الولايات المتحدة</option><option>دولة أخرى</option></select>
-  <input class="field" placeholder="رقم الهاتف أو البريد الإلكتروني" aria-label="رقم الهاتف أو البريد الإلكتروني">
-  <input class="field" placeholder="كلمة المرور" type="password" aria-label="كلمة المرور">
-  <button class="goldbtn" onclick="enterApp()">متابعة</button>
-  <div class="muted">واجهة معاينة — تسجيل الدخول الفعلي وربطه بالخادم قيد التنفيذ</div>
+  <button class="goldbtn" onclick="enterApp()">متابعة إلى المعاينة</button>
+  <div class="muted">هذه نسخة معاينة لا تنشئ حسابًا ولا تطلب كلمة مرور. تسجيل الدخول الحقيقي سيُربط بنظام حسابات العملاء قبل الإطلاق.</div>
  </div>
 </section>
 <section id="home" class="screen">
