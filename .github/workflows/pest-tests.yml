@@ -129,7 +129,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
-          extensions: curl, fileinfo, gd, intl, mbstring, openssl, pdo, ${{ matrix.php-db-ext }}, tokenizer, zip
+          extensions: calendar, curl, dom, fileinfo, gd, intl, mbstring, mysqli, openssl, pdo, pdo_mysql, pdo_pgsql, tokenizer, xml, zip
           ini-values: error_reporting=E_ALL
           tools: composer:v2
 
