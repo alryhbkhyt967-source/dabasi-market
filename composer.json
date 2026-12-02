@@ -68,7 +68,11 @@
         "pestphp/pest-plugin-laravel": "^5.0",
         "phpunit/phpunit": "^13.0"
     },
-    "autoload": {\n        "psr-4": {\n            "Dabasi\\\\Directory\\\\": "packages/Dabasi/Directory/src/"\n        },
+    "autoload": {
+        "psr-4": {
+            "Dabasi\\Directory\\": "packages/Dabasi/Directory/src/",
+            "App\\": "app/",
+            "Database\\Factories\\": "database/factories/",
             "Database\\Seeders\\": "database/seeders/",
             "Webkul\\Admin\\": "packages/Webkul/Admin/src",
             "Webkul\\Attribute\\": "packages/Webkul/Attribute/src",
