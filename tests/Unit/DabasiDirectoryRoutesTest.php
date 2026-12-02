@@ -11,9 +11,19 @@ it('registers the public Dabasi directory endpoints', function () {
         ->and(Route::has('dabasi.listings.show'))->toBeTrue();
 });
 
-it('requires a customer session before accepting a new directory listing', function () {
+it('rate limits public directory endpoints', function () {
+    foreach (['dabasi.categories.index', 'dabasi.listings.index', 'dabasi.listings.show'] as $name) {
+        $route = Route::getRoutes()->getByName($name);
+
+        expect($route)->not->toBeNull()
+            ->and($route->gatherMiddleware())->toContain('throttle:60,1');
+    }
+});
+
+it('requires a customer session and applies a stricter limit to submissions', function () {
     $route = Route::getRoutes()->getByName('dabasi.listings.store');
 
     expect($route)->not->toBeNull()
-        ->and($route->gatherMiddleware())->toContain('auth:customer');
+        ->and($route->gatherMiddleware())->toContain('auth:customer')
+        ->and($route->gatherMiddleware())->toContain('throttle:10,1');
 });
