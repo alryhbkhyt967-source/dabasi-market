@@ -68,6 +68,43 @@ class ListingController extends Controller
         return response()->json(['data' => $listing]);
     }
 
+    public function moderate(Request $request, string $publicId): JsonResponse
+    {
+        $validated = $request->validate([
+            'decision' => ['required', 'string', Rule::in(['approve', 'reject', 'suspend', 'restore'])],
+            'moderation_note' => ['required_if:decision,reject,suspend', 'nullable', 'string', 'max:1000'],
+        ]);
+
+        $listing = BusinessListing::query()->where('public_id', $publicId)->firstOrFail();
+
+        $nextStatus = match ($validated['decision']) {
+            'approve' => 'approved',
+            'reject' => 'rejected',
+            'suspend' => 'suspended',
+            'restore' => 'approved',
+        };
+
+        $allowedTransitions = [
+            'approve' => ['pending'],
+            'reject' => ['pending'],
+            'suspend' => ['approved'],
+            'restore' => ['suspended'],
+        ];
+
+        abort_unless(in_array($listing->status, $allowedTransitions[$validated['decision']], true), 409, 'لا يمكن تنفيذ هذا الإجراء على حالة النشاط الحالية.');
+
+        $listing->forceFill([
+            'status' => $nextStatus,
+            'moderation_note' => $validated['moderation_note'] ?? null,
+            'approved_at' => $nextStatus === 'approved' ? now() : $listing->approved_at,
+        ])->save();
+
+        return response()->json([
+            'message' => 'تم تحديث حالة النشاط.',
+            'data' => $listing->fresh()->load('category:id,name,name_en,slug'),
+        ]);
+    }
+
     public function store(Request $request): JsonResponse
     {
         $customer = $request->user('customer');
