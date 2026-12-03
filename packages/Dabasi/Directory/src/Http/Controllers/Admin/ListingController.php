@@ -1,13 +1,13 @@
 <?php
 
-namespace Dabasi\\Directory\\Http\\Controllers\\Admin;
+namespace Dabasi\Directory\Http\Controllers\Admin;
 
-use Dabasi\\Directory\\Models\\BusinessListing;
-use Illuminate\\Http\\RedirectResponse;
-use Illuminate\\Http\\Request;
-use Illuminate\\Routing\\Controller;
-use Illuminate\\Validation\\Rule;
-use Illuminate\\View\\View;
+use Dabasi\Directory\Models\BusinessListing;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Routing\Controller;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
 
 class ListingController extends Controller
 {
