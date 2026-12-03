@@ -1363,4 +1363,18 @@ return [
         ],
         'sort' => 3,
     ],
+    [
+        'key' => 'dabasi',
+        'name' => 'دباسي',
+        'route' => 'admin.dabasi.listings.index',
+        'sort' => 11,
+    ], [
+        'key' => 'dabasi.listings',
+        'name' => 'طلبات دليل الأنشطة',
+        'route' => [
+            'admin.dabasi.listings.index',
+            'admin.dabasi.listings.moderate',
+        ],
+        'sort' => 1,
+    ],
 ];
