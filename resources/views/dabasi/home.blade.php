@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#10100e">
+<meta name="csrf-token" content="{{ csrf_token() }}">
 <title>دباسي | سوقك ودليلك حول العالم</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap');
@@ -36,7 +37,27 @@
  <div class="section"><div class="section-head"><h2>السوق الإلكتروني</h2><button class="more" onclick="show('market')">فتح السوق</button></div><div class="empty">سيتم عرض المنتجات المنشورة فعليًا من المتاجر بعد ربط واجهة السوق بكتالوج المنتجات. لا نعرض منتجات وهمية.</div></div>
 </section>
 <section id="market" class="screen"><header class="top"><div class="brand">دباسي<small>السوق الإلكتروني</small></div><button class="country" onclick="show('countries')">🌍 الدولة ⌄</button></header><div class="page-title"><h1>السوق الإلكتروني</h1><p>اكتشف المنتجات والمتاجر</p></div><div class="search"><input id="marketSearch" placeholder="ابحث عن منتج أو متجر" onkeydown="if(event.key==='Enter')loadMarketProducts()"><button class="action" onclick="loadMarketProducts()">بحث</button></div><div class="section"><div class="chips"><button class="chip" onclick="loadMarketProducts('')">الكل</button></div><div id="marketResults"><div class="empty">جارٍ تحميل المنتجات المنشورة فعليًا…</div></div></div></section>
-<section id="directory" class="screen"><header class="top"><div class="brand">دباسي<small>دليل الأنشطة</small></div><button class="country" onclick="show('countries')">🌍 الدولة ⌄</button></header><div class="page-title"><h1>دليل المحلات والخدمات</h1><p>أنشطة تجارية معتمدة من قاعدة بيانات دباسي</p></div><div class="search"><input id="listingSearch" placeholder="اسم المحل أو نوع الخدمة" onkeydown="if(event.key==='Enter')loadListings()"><button class="action" onclick="loadListings()">بحث</button></div><div class="filters"><select id="listingCountry"><option value="">كل الدول</option><option value="SD">السودان</option><option value="SA">السعودية</option><option value="EG">مصر</option><option value="AE">الإمارات</option><option value="QA">قطر</option><option value="TR">تركيا</option><option value="GB">المملكة المتحدة</option><option value="US">الولايات المتحدة</option></select><input id="listingCity" class="field" style="margin:0;padding:9px 5px;min-width:0;flex:1" placeholder="المدينة"><select id="listingCategory"><option value="">كل التصنيفات</option></select></div><div id="listingResults" class="section"><div class="empty">جارٍ تحميل الأنشطة المعتمدة…</div></div></section>
+<section id="directory" class="screen"><header class="top"><div class="brand">دباسي<small>دليل الأنشطة</small></div><button class="country" onclick="show('countries')">🌍 الدولة ⌄</button></header><div class="page-title"><h1>دليل المحلات والخدمات</h1><p>أنشطة تجارية معتمدة من قاعدة بيانات دباسي</p></div>
+<div class="section" style="margin-top:-5px"><button class="action" style="width:100%;padding:12px" onclick="show('addListing')">＋ أضف نشاطك التجاري</button></div><div class="search"><input id="listingSearch" placeholder="اسم المحل أو نوع الخدمة" onkeydown="if(event.key==='Enter')loadListings()"><button class="action" onclick="loadListings()">بحث</button></div><div class="filters"><select id="listingCountry"><option value="">كل الدول</option><option value="SD">السودان</option><option value="SA">السعودية</option><option value="EG">مصر</option><option value="AE">الإمارات</option><option value="QA">قطر</option><option value="TR">تركيا</option><option value="GB">المملكة المتحدة</option><option value="US">الولايات المتحدة</option></select><input id="listingCity" class="field" style="margin:0;padding:9px 5px;min-width:0;flex:1" placeholder="المدينة"><select id="listingCategory"><option value="">كل التصنيفات</option></select></div><div id="listingResults" class="section"><div class="empty">جارٍ تحميل الأنشطة المعتمدة…</div></div></section>
+
+<section id="addListing" class="screen">
+ <header class="top"><button class="country" onclick="show('directory')">← رجوع للدليل</button><div class="brand">دباسي<small>إضافة نشاط</small></div></header>
+ <div class="page-title"><h1>أضف نشاطك التجاري</h1><p>أرسل بيانات نشاطك للمراجعة. لن يظهر في الدليل إلا بعد اعتماده.</p></div>
+ <form id="addListingForm" class="section" onsubmit="submitListing(event)">
+  <label>اسم النشاط</label><input class="field" name="name" maxlength="180" required placeholder="اسم المحل أو الشركة">
+  <label>التصنيف</label><select class="field" name="category_id" id="newListingCategory" required><option value="">اختر التصنيف</option></select>
+  <label>الدولة</label><select class="field" name="country_code" required><option value="">اختر الدولة</option><option value="SD">السودان</option><option value="SA">السعودية</option><option value="EG">مصر</option><option value="AE">الإمارات</option><option value="QA">قطر</option><option value="TR">تركيا</option><option value="GB">المملكة المتحدة</option><option value="US">الولايات المتحدة</option></select>
+  <label>المدينة</label><input class="field" name="city" maxlength="120" required placeholder="المدينة">
+  <label>المنطقة / الحي</label><input class="field" name="region" maxlength="120" placeholder="الحي أو المنطقة">
+  <label>العنوان</label><input class="field" name="address" maxlength="500" placeholder="العنوان بالتفصيل">
+  <label>وصف النشاط</label><textarea class="field" name="description" maxlength="5000" rows="4" placeholder="نبذة مختصرة عن نشاطك"></textarea>
+  <label>رقم الهاتف</label><input class="field" name="phone" maxlength="32" type="tel" placeholder="+249...">
+  <label>رقم واتساب</label><input class="field" name="whatsapp" maxlength="32" type="tel" placeholder="+249...">
+  <label>الموقع الإلكتروني</label><input class="field" name="website" maxlength="255" type="url" placeholder="https://example.com">
+  <button class="goldbtn" type="submit">إرسال للمراجعة</button>
+  <p id="addListingMessage" class="muted" role="status"></p>
+ </form>
+</section>
 <section id="countries" class="screen"><header class="top"><div class="brand">دباسي<small>اختيار الدولة</small></div></header><div class="page-title"><h1>اختر الدولة</h1><p>لتخصيص نتائج البحث والسوق المحلي</p></div><div class="section"><input class="field" id="countrySearch" placeholder="ابحث عن دولة"><div id="countryList" class="chips" style="flex-wrap:wrap"><button class="chip" onclick="chooseCountry('السودان')">🇸🇩 السودان</button><button class="chip" onclick="chooseCountry('السعودية')">🇸🇦 السعودية</button><button class="chip" onclick="chooseCountry('مصر')">🇪🇬 مصر</button><button class="chip" onclick="chooseCountry('الإمارات')">🇦🇪 الإمارات</button><button class="chip" onclick="chooseCountry('قطر')">🇶🇦 قطر</button><button class="chip" onclick="chooseCountry('تركيا')">🇹🇷 تركيا</button><button class="chip" onclick="chooseCountry('المملكة المتحدة')">🇬🇧 المملكة المتحدة</button><button class="chip" onclick="chooseCountry('الولايات المتحدة')">🇺🇸 الولايات المتحدة</button></div></div></section>
 <section id="listingDetail" class="screen"><header class="top"><button class="country" onclick="show('directory')">← رجوع للدليل</button><div class="brand">دباسي<small>تفاصيل النشاط</small></div></header><div id="listingDetailContent" class="section"><div class="empty">جارٍ تحميل بيانات النشاط…</div></div></section>
 <section id="favorites" class="screen"><div class="page-title"><h1>المفضلة</h1><p>العناصر والأنشطة التي تحفظها</p></div><div class="empty">لم تحفظ أي عناصر بعد.</div></section>
@@ -203,11 +224,64 @@ async function loadDirectoryCategories(){
    option.value=category.id;
    option.textContent=category.name;
    select.appendChild(option);
+   const submissionOption=document.createElement('option');
+   submissionOption.value=category.id;
+   submissionOption.textContent=category.name;
+   document.getElementById('newListingCategory')?.appendChild(submissionOption);
   });
  }catch(error){
   console.error(error);
  }
 }
+
+async function submitListing(event){
+ event.preventDefault();
+ const form=event.currentTarget;
+ const message=document.getElementById('addListingMessage');
+ const button=form.querySelector('button[type="submit"]');
+ const data=Object.fromEntries(new FormData(form).entries());
+ Object.keys(data).forEach(key=>{if(typeof data[key]==='string')data[key]=data[key].trim()});
+ if(!data.name||!data.category_id||!data.country_code||!data.city){
+  message.textContent='يرجى إكمال الحقول المطلوبة.';
+  return;
+ }
+ button.disabled=true;
+ button.textContent='جارٍ إرسال الطلب…';
+ message.textContent='';
+ try{
+  const response=await fetch('/api/dabasi/listings',{
+   method:'POST',
+   headers:{
+    'Accept':'application/json',
+    'Content-Type':'application/json',
+    'X-CSRF-TOKEN':document.querySelector('meta[name="csrf-token"]')?.content||''
+   },
+   credentials:'same-origin',
+   body:JSON.stringify(data)
+  });
+  const payload=await response.json().catch(()=>({}));
+  if(response.status===401||response.status===419){
+   message.textContent='لإرسال طلب إضافة نشاط، سجّل الدخول أولاً.';
+   const login=document.createElement('a');
+   login.href='/customer/login';
+   login.className='action';
+   login.textContent='تسجيل الدخول';
+   login.style.display='inline-block';
+   login.style.marginTop='10px';
+   message.append(login);
+   return;
+  }
+  if(!response.ok)throw new Error(payload.message||'تعذر إرسال الطلب. راجع البيانات وحاول مجددًا.');
+  form.reset();
+  message.textContent=payload.message||'تم استلام طلبك وهو قيد المراجعة.';
+ }catch(error){
+  message.textContent=error.message||'حدث خطأ أثناء إرسال الطلب.';
+ }finally{
+  button.disabled=false;
+  button.textContent='إرسال للمراجعة';
+ }
+}
+
 async function loadListings(){
  const results=document.getElementById('listingResults');
  if(!results)return;
