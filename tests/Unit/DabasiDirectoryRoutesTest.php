@@ -36,3 +36,19 @@ it('protects listing moderation with the admin guard', function () {
         ->and($route->gatherMiddleware())->toContain('auth:admin')
         ->and($route->gatherMiddleware())->toContain('throttle:30,1');
 });
+
+it('registers the protected Dabasi admin moderation screen', function () {
+    $route = Route::getRoutes()->getByName('admin.dabasi.listings.index');
+
+    expect($route)->not->toBeNull()
+        ->and($route->methods())->toContain('GET')
+        ->and($route->gatherMiddleware())->toContain('admin');
+});
+
+it('registers the admin listing moderation action as a PATCH route', function () {
+    $route = Route::getRoutes()->getByName('admin.dabasi.listings.moderate');
+
+    expect($route)->not->toBeNull()
+        ->and($route->methods())->toContain('PATCH')
+        ->and($route->gatherMiddleware())->toContain('admin');
+});
