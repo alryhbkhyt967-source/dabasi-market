@@ -11,7 +11,7 @@ class DirectoryServiceProvider extends ServiceProvider
     {
         $this->loadMigrationsFrom(__DIR__.'/../Database/Migrations');
 
-        $this->loadViewsFrom(__DIR__.'/../../Resources/views', 'dabasi');
+        $this->loadViewsFrom(__DIR__.'/../Resources/views', 'dabasi');
 
         Route::middleware('web')
             ->prefix('api')
