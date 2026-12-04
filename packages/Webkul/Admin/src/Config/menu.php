@@ -414,4 +414,17 @@ return [
         'sort' => 10,
         'icon' => 'icon-configuration',
     ],
+    [
+        'key' => 'dabasi',
+        'name' => 'دباسي',
+        'route' => 'admin.dabasi.listings.index',
+        'sort' => 11,
+        'icon' => 'icon-store',
+    ], [
+        'key' => 'dabasi.listings',
+        'name' => 'طلبات دليل الأنشطة',
+        'route' => 'admin.dabasi.listings.index',
+        'sort' => 1,
+        'icon' => '',
+    ],
 ];

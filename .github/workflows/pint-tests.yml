@@ -2,6 +2,10 @@ name: Pint Tests
 
 on: [push, pull_request]
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
@@ -25,5 +29,5 @@ jobs:
         env:
           COMPOSER_HOME: ${{ runner.temp }}/composer
 
-      - name: Run Pint
-        run: ${{ runner.temp }}/composer/vendor/bin/pint --test
+      - name: Run Pint with detailed diagnostics
+        run: ${{ runner.temp }}/composer/vendor/bin/pint --test -v

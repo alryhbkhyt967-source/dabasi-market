@@ -41,6 +41,8 @@ runs:
         sed -i "s|^\(APP_ENV=\s*\).*$|\1${{ inputs.app-env }}|" .env
         sed -i "s|^\(APP_DEBUG=\s*\).*$|\1${{ inputs.app-debug }}|" .env
         sed -i "s|^\(APP_URL=\s*\).*$|\1http://localhost|" .env
+        sed -i "s|^\\(APP_LOCALE=\\s*\\).*$|\\1en|" .env
+        sed -i "s|^\\(APP_FALLBACK_LOCALE=\\s*\\).*$|\\1en|" .env
         sed -i "s|^\(DB_CONNECTION=\s*\).*$|\1${{ inputs.db-connection }}|" .env
         sed -i "s|^\(DB_HOST=\s*\).*$|\1127.0.0.1|" .env
         sed -i "s|^\(DB_PORT=\s*\).*$|\1${{ inputs.db-port }}|" .env

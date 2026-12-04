@@ -1,6 +1,7 @@
 <?php
 
 use App\Providers\AppServiceProvider;
+use Dabasi\Directory\Providers\DirectoryServiceProvider;
 use Webkul\Admin\Providers\AdminServiceProvider;
 use Webkul\Attribute\Providers\AttributeServiceProvider;
 use Webkul\BookingProduct\Providers\BookingProductServiceProvider;
@@ -50,6 +51,7 @@ return [
      * Application service providers.
      */
     AppServiceProvider::class,
+    DirectoryServiceProvider::class,
 
     /**
      * Webkul's service providers.
